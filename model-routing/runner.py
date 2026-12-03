@@ -36,6 +36,11 @@ def calculate_cost(model_name, input_tokens,
 
 def validate_response(task, response_text):
 
+    response_text = response_text.strip()
+    if response_text.startswith("```") and response_text.endswith("```"):
+        response_text = "\n".join(
+            response_text.splitlines()[1:-1]
+        ).strip()
     try:
         response = json.loads(response_text)
     except json.JSONDecodeError:
