@@ -115,6 +115,34 @@ def estimate_max_cost(task, model_name):
         MAX_OUTPUT_TOKENS
     )
 
+def build_output_schema(task):
+
+    properties = {}
+
+    for key, value in task["expected"].items():
+
+        if isinstance(value, list):
+            properties[key] = {
+                "type": "array",
+                "items": {"type": "string"}
+            }
+
+        elif isinstance(value, int):
+            properties[key] = {
+                "type": "integer"
+            }
+
+        else:
+            properties[key] = {
+                "type": "string"
+            }
+
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties.keys()),
+        "additionalProperties": False
+    }
 
 def run_task(task, model_name, strategy="benchmark"):
 
@@ -129,7 +157,13 @@ def run_task(task, model_name, strategy="benchmark"):
                 "role": "user",
                 "content": task["prompt"]
             }
-        ]
+        ],
+        output_config={
+            "format": {
+                "type": "json_schema",
+                "schema": build_output_schema(task)
+            }
+        }
     )
 
     latency = time.perf_counter() - start
